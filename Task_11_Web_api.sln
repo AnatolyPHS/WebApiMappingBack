@@ -1,0 +1,27 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Task_11_Web_api", "Task_11_Web_api\Task_11_Web_api.csproj", "{E6A3A5C0-27F6-4229-B16E-CABE683C1AF5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{5B434F0B-8DD6-4806-8624-ADB7FFD8CE96}"
+	ProjectSection(SolutionItems) = preProject
+		Task_11_Web_api\compose.yaml = Task_11_Web_api\compose.yaml
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Task_11_Web_api.IntegrationTests", "Task_11_Web_api.IntegrationTests\Task_11_Web_api.IntegrationTests.csproj", "{11542073-A5A0-421F-B45F-C9F72F86780A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E6A3A5C0-27F6-4229-B16E-CABE683C1AF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6A3A5C0-27F6-4229-B16E-CABE683C1AF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6A3A5C0-27F6-4229-B16E-CABE683C1AF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6A3A5C0-27F6-4229-B16E-CABE683C1AF5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11542073-A5A0-421F-B45F-C9F72F86780A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11542073-A5A0-421F-B45F-C9F72F86780A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11542073-A5A0-421F-B45F-C9F72F86780A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11542073-A5A0-421F-B45F-C9F72F86780A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
