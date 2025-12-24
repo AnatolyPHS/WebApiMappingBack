@@ -1,0 +1,27 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: incomeOutcomeTrack
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  
+  task_11_web_api:
+    image: task_11_web_api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=incomeOutcomeTrack;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      
+    depends_on:
+      - db
+volumes:
+  pgdata:

@@ -1,0 +1,24 @@
+namespace Task_11_Web_api.Contracts;
+
+public enum UserRole
+{
+    User = 0,
+    Admin = 1,
+}
+
+public class ContractRecords
+{
+    public record UserAccountRequest (string Username, string Password, UserRole Role);
+    public record LoginRequest(string Username, string Password);
+    public record UnauthorizedUser(string userName);
+    public record WrongUserPassword();
+    
+    public record ExpenseRecordRedactable(string Name, string? Description);
+    public record ExpenseRecordFull(int Id, string Name, string? Description);
+    public record TransactionFullRecord(int Id, int? walletId, int expensesId,  DateTime Date, int Amount, string? note);
+    public record TransactionCreateRecord(int? walletId, int expensesId,  DateTime Date, int Amount, string? note);
+    public record DailyReport(DateTime Date, decimal TotalIncome, decimal TotalExpense, decimal NetAmount, List<TransactionFullRecord> queryDayTransactions);
+    public record PeriodReport(DateTime From, DateTime To, decimal TotalIncome, decimal TotalExpense, decimal NetAmount, List<TransactionFullRecord> QueryPeriodTransactions);
+    public record WalletRecord(int Id, string Currency);
+    public record WalletCreateRecord(string Currency);
+}
