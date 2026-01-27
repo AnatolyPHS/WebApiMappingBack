@@ -1,0 +1,23 @@
+image: mcr.microsoft.com/dotnet/sdk:9.0
+
+stages:
+  - build
+  - deploy
+
+build_job:
+  stage: build
+  script:
+    - dotnet restore
+    - dotnet build --configuration Release
+    - dotnet publish -c Release -o ./publish
+  artifacts:
+    paths:
+      - ./publish
+
+deploy_job:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli
+  script:
+    - az webapp deployment source config-zip --resource-group ExpensesResourceGroup --name transactions-back --src ./publish/publish.zip
+  only:
+    - main
