@@ -9,7 +9,7 @@ public class UserWallet
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
 
-    public int UserAccountId { get; set; }
+    public int? UserAccountId { get; set; }
 
     [Required][MaxLength(3)] 
     public string CurrencyCode { get; set; } = "UAH";

@@ -7,13 +7,38 @@ public static class UserAccountCRUD
 {
     public static WebApplication MapUserAccountCRUDMethods(this WebApplication app)
     {
-        app.MapPost("/api/user_account", async (ContractRecords.UserAccountRequest newUserAccount, UserAccountService uaService) =>
+        app.MapGet("api/useraccounts", async (UserAccountService uaService) =>
+        {
+            var users = await uaService.GetAllUsers();
+            return Results.Ok(users);
+        });
+        
+        app.MapGet("/api/useraccounts/{id}", async (int id, UserAccountService uaService) =>
+        {
+            var user = await uaService.GetUserById(id);
+            return user != null ? Results.Ok(user) : Results.NotFound();
+        });
+        
+        app.MapPost("/api/useraccounts", async (ContractRecords.UserAccountRequest newUserAccount, UserAccountService uaService) =>
         {
             var addedUserAccount = await uaService.CreateUserAccount(newUserAccount);
             return Results.Created($"/api/UserAccount/{addedUserAccount.Id}", addedUserAccount);
         });
 
-        app.MapPost("/login", async (ContractRecords.LoginRequest request, UserAccountService uaService, TokenService tokenService) =>
+        app.MapDelete("/api/useraccounts/{id}", async (int id, UserAccountService uaService) =>
+        {
+            var success = await uaService.DeleteUser(id);
+            return success ? Results.NoContent() : Results.NotFound();
+        });
+
+        app.MapPut("/api/useraccounts/{id}",
+            async (int id, ContractRecords.UserAccountRequest updatedUser, UserAccountService uaService) =>
+            {
+                var result = await uaService.UpdateUser(id, updatedUser);
+                return result != null ? Results.Ok(result) : Results.NotFound();
+            });
+        
+        app.MapPost("/api/auth/login", async (ContractRecords.LoginRequest request, UserAccountService uaService, TokenService tokenService) =>
         {
             var results = await uaService.ValidateUserCredentialsAsync(request.Username,
                 request.Password);
@@ -22,7 +47,7 @@ public static class UserAccountCRUD
                 user => 
                 {
                     var token = tokenService.GenerateToken(user);
-                    return Results.Ok(new { Token = token });
+                    return Results.Ok(new { Token = token, User = user });
                 },
                 unauthorizedUser => Results.Problem(
                     detail: $"User '{unauthorizedUser.userName}' not found.",

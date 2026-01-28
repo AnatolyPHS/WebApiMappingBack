@@ -50,4 +50,52 @@ public class UserAccountService
         userAccountEntity.PasswordHash = string.Empty;
         return userAccountEntity;
     }
+
+    public async Task<List<UserAccount>> GetAllUsers()
+    {
+        var users = await _dbContext.UserAccounts.ToListAsync();
+        users.ForEach(u => u.PasswordHash = string.Empty);
+        return users;
+    }
+
+    public async Task<UserAccount?> GetUserById(int id)
+    {
+        var user = await _dbContext.UserAccounts.FindAsync(id);
+        if (user != null)
+        {
+            user.PasswordHash = string.Empty;
+        }
+        return user;
+    }
+
+    public async Task<bool> DeleteUser(int id)
+    {
+        var user = await _dbContext.UserAccounts.FindAsync(id);
+        if (user == null)
+        {
+            return false;
+        }
+
+        _dbContext.UserAccounts.Remove(user);
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<UserAccount?> UpdateUser(int id, ContractRecords.UserAccountRequest updatedUser)
+    {
+        var user = await _dbContext.UserAccounts.FindAsync(id);
+        if (user == null)
+        {
+            return null;
+        }
+
+        user.Username = updatedUser.Username;
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updatedUser.Password);
+        user.Role = updatedUser.Role;
+
+        await _dbContext.SaveChangesAsync();
+        
+        user.PasswordHash = string.Empty;
+        return user;
+    }
 }

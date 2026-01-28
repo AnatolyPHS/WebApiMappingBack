@@ -2,8 +2,9 @@ namespace Task_11_Web_api.Contracts;
 
 public enum UserRole
 {
-    User = 0,
-    Admin = 1,
+    None = 0,
+    User = 1,
+    Admin = 2,
 }
 
 public class ContractRecords
