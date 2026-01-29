@@ -70,6 +70,10 @@ builder.Services.AddAuthorization();
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrEmpty(connectionString)) 
+{
+    throw new InvalidOperationException("CRITICAL ERROR: Connection string 'DefaultConnection' is NULL. Check Azure App Settings.");
+}
 builder.Services.AddDbContext<TransactionDbContext>(options =>
     options.UseNpgsql(connectionString));
 
@@ -95,6 +99,21 @@ app.UseAuthorization();
 
 app.MapUserAccountCRUDMethods().MapWalletsCRUDMethods().MapExpenseCRUDMethods().MapTransactionCRUDMethods()
     .MapReportMethods().UseHttpsRedirection();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<TransactionDbContext>();
+        context.Database.EnsureCreated(); 
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred creating the DB.");
+    }
+}
 
 app.Run();
 
