@@ -200,4 +200,31 @@ public class TransactionService
 
         return targetWallet;
     }
+
+    public async Task DeleteExpenseType(int id, int replacementId)
+    {
+        var expenseEntity = await _dbContext.Expenses.FindAsync(id);
+        if (expenseEntity == null)
+        {
+            return;
+        }
+
+        var replacementExpenseEntity = await _dbContext.Expenses.FindAsync(replacementId);
+        if (replacementExpenseEntity == null)
+        {
+            throw new InvalidOperationException("Replacement expense type not found");
+        }
+        
+        var transactionsToUpdate = await _dbContext.Transactions
+            .Where(t => t.ExpenseId == id)
+            .ToListAsync();
+        
+        foreach (var transaction in transactionsToUpdate)
+        {
+            transaction.ExpenseId = replacementId;
+        }
+        
+        _dbContext.Expenses.Remove(expenseEntity);
+        await _dbContext.SaveChangesAsync();
+    }
 }

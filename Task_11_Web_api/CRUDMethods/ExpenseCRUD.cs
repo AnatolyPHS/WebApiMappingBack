@@ -33,12 +33,20 @@ public static class ExpenseCRUD
             return Results.Ok(updatedExpenseRecordRedactable);
         }).RequireAuthorization();
         
-        app.MapDelete("/api/expense_types/{id}", async (int id, TransactionService trService) =>
+        app.MapDelete("/api/expense_types/{id}", async (int id, int? replacementID, TransactionService trService) =>
         {
-            await trService.DeleteExpenseType(id);
+            if (replacementID.HasValue && replacementID.Value > 0)
+            {
+                await trService.DeleteExpenseType(id, replacementID.Value);
+            }
+            else
+            {
+                await trService.DeleteExpenseType(id);
+            }
+    
             return Results.Ok();
         }).RequireAuthorization();
-
+        
         return app;
     }
 }

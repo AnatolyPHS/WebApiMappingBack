@@ -7,7 +7,7 @@ public static class UserAccountCRUD
 {
     public static WebApplication MapUserAccountCRUDMethods(this WebApplication app)
     {
-        app.MapGet("api/useraccounts", async (UserAccountService uaService) =>
+        app.MapGet("/api/useraccounts", async (UserAccountService uaService) =>
         {
             var users = await uaService.GetAllUsers();
             return Results.Ok(users);
