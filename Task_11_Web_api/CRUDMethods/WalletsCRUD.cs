@@ -71,6 +71,27 @@ public static class WalletsCRUD
                 return Results.Ok(updatedWallet);
             }
         ).RequireAuthorization();
+        
+        app.MapGet("/api/wallets/{id}", async (int id, HttpContext httpContext, TransactionService ts) =>
+            {
+                ClaimsPrincipal userPrincipal = httpContext.User;
+                Claim? userIdClaim = userPrincipal.FindFirst(ClaimTypes.NameIdentifier);
+
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var wallet = await ts.GetWalletById(id, userId);
+        
+                if (wallet == null)
+                {
+                    return Results.NotFound($"Wallet with ID {id} not found");
+                }
+
+                return Results.Ok(wallet);
+            }
+        ).RequireAuthorization();
 
         return app;
     }

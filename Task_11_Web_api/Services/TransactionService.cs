@@ -227,4 +227,15 @@ public class TransactionService
         _dbContext.Expenses.Remove(expenseEntity);
         await _dbContext.SaveChangesAsync();
     }
+
+    public async Task<UserWallet?> GetWalletById(int id, int userId)
+    {
+        var wallet = await _dbContext.UserWallets.FindAsync(id);
+        if (wallet == null || wallet.UserAccountId != userId)
+        {
+            return null;
+        }
+        
+        return wallet;
+    }
 }
