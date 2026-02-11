@@ -19,6 +19,15 @@ public static class Reports
             return Results.Ok(report);
         }).RequireAuthorization();
 
+        app.MapPost("api/report", async (ContractRecords.ReportRequest request, TransactionService trService) =>
+        {
+            DateTime from = request.DateFrom ?? DateTime.Now;
+            DateTime to = request.DateTo ?? DateTime.Now;
+            
+            ContractRecords.PeriodReport report = await trService.GenerateSummaryReport(from, to, request.WalletID);
+            return Results.Ok(report);
+        }).RequireAuthorization();
+        
         return app;
     }
 }

@@ -129,7 +129,7 @@ public class TransactionService
         int netResult = totalDayIncome + totalDayExpense;
         
         List<ContractRecords.TransactionFullRecord> transactionRecords = queryDayTransactions
-            .Select(tr => new ContractRecords.TransactionFullRecord(tr.TransactionId, tr.WalletId, tr.ExpenseId, tr.Date, tr.Amount, tr.Description))
+            .Select(tr => new ContractRecords.TransactionFullRecord(tr.TransactionId, tr.WalletId, tr.ExpenseId, tr.Date, tr.Amount, tr.Description, tr.Name))
             .ToList();
 
         return new ContractRecords.DailyReport(date, totalDayIncome, totalDayExpense, netResult, transactionRecords);
@@ -159,7 +159,7 @@ public class TransactionService
         int netResult = totalPeriodIncome + totalPeriodExpense;
         
         List<ContractRecords.TransactionFullRecord> transactionRecords = queryPeriodTransactions
-            .Select(tr => new ContractRecords.TransactionFullRecord(tr.TransactionId, tr.WalletId, tr.ExpenseId, tr.Date, tr.Amount, tr.Description))
+            .Select(tr => new ContractRecords.TransactionFullRecord(tr.TransactionId, tr.WalletId, tr.ExpenseId, tr.Date, tr.Amount, tr.Description, tr.Name))
             .ToList();
         
         return new ContractRecords.PeriodReport(from, to, totalPeriodIncome,
@@ -176,7 +176,7 @@ public class TransactionService
         var userWallet = new UserWallet
         {
             CurrencyCode = walletRecord.Currency,
-            UserAccountId = userId
+            UserAccountId = walletRecord.userWalletUserAccountId ?? userId
         };
         _dbContext.UserWallets.Add(userWallet);
         await _dbContext.SaveChangesAsync();
