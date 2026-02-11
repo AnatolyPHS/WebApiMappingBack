@@ -20,7 +20,7 @@ public class ContractRecords
     public record TransactionCreateRecord(int? walletId, int expensesId,  DateTime Date, int Amount, string? note);
     public record DailyReport(DateTime Date, decimal TotalIncome, decimal TotalExpense, decimal NetAmount, List<TransactionFullRecord> queryDayTransactions);
     public record PeriodReport(DateTime From, DateTime To, decimal TotalIncome, decimal TotalExpense, decimal NetAmount, List<TransactionFullRecord> QueryPeriodTransactions);
-    public record WalletRecord(int Id, string Currency);
+    public record WalletRecord(int Id, string Currency, int? userWalletUserAccountId);
     public record WalletCreateRecord(string Currency, int? userWalletUserAccountId);
     public record ReportRequest (DateTime? DateFrom, DateTime? DateTo, int WalletID);
 }

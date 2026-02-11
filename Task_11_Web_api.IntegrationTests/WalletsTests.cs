@@ -18,7 +18,7 @@ public class WalletsTests : IClassFixture<TestFactory>
     public async Task CreateWallet_ShouldSuccess_WhenAllOk()
     {
         // Arrange
-        var request = new ContractRecords.WalletCreateRecord("EUR");
+        var request = new ContractRecords.WalletCreateRecord("EUR", 1);
 
         // Act
         var result = await _client.PostAsJsonAsync("/api/wallets", request);
@@ -42,7 +42,7 @@ public class WalletsTests : IClassFixture<TestFactory>
     [InlineData("CAD", "USD")]
     public async Task UpdateWallet_ShouldSuccess_WhenAllOk(string inputCurrency, string updatedCurrency)
     {
-        var request = new ContractRecords.WalletCreateRecord(inputCurrency);
+        var request = new ContractRecords.WalletCreateRecord(inputCurrency, 1);
         var result = await _client.PutAsJsonAsync("/api/wallets/1", request);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         
@@ -52,7 +52,7 @@ public class WalletsTests : IClassFixture<TestFactory>
         Assert.Equal(wallet.CurrencyCode, inputCurrency);
         
         var updateRequest = await _client.PutAsJsonAsync($"/api/wallets/{wallet.Id}",
-            new ContractRecords.WalletRecord(wallet.Id, updatedCurrency));
+            new ContractRecords.WalletRecord(wallet.Id, updatedCurrency, 1));
         
         Assert.Equal(HttpStatusCode.OK, updateRequest.StatusCode);
         UserWallet updatedWalleet = await updateRequest.Content.ReadFromJsonAsync<UserWallet>();

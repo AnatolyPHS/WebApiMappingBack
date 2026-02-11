@@ -176,7 +176,7 @@ public class TransactionService
         var userWallet = new UserWallet
         {
             CurrencyCode = walletRecord.Currency,
-            UserAccountId = walletRecord.userWalletUserAccountId ?? userId
+            UserAccountId = userId
         };
         _dbContext.UserWallets.Add(userWallet);
         await _dbContext.SaveChangesAsync();
@@ -196,6 +196,7 @@ public class TransactionService
         UserWallet targetWallet = await _dbContext.UserWallets.FindAsync(walletID) ?? throw new InvalidOperationException();
         
         targetWallet.CurrencyCode = updatedWalletRecord.Currency;
+        targetWallet.UserAccountId = userId;
         await _dbContext.SaveChangesAsync();
 
         return targetWallet;
@@ -231,11 +232,29 @@ public class TransactionService
     public async Task<UserWallet?> GetWalletById(int id, int userId)
     {
         var wallet = await _dbContext.UserWallets.FindAsync(id);
-        if (wallet == null || wallet.UserAccountId != userId)
+        var userAccount = await _dbContext.UserAccounts.FindAsync(userId);
+        if (wallet == null || (wallet.UserAccountId != userId && userAccount?.Role != UserRole.Admin))
         {
             return null;
         }
         
         return wallet;
+    }
+
+    public async Task DeleteWallet(int id)
+    {
+        var wallet = await _dbContext.UserWallets.FindAsync(id);
+        if (wallet == null)
+        {
+            return;
+        }
+        
+        _dbContext.UserWallets.Remove(wallet);
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task<List<UserWallet?>> GetAllWallets()
+    {
+        return await _dbContext.UserWallets.ToListAsync();
     }
 }

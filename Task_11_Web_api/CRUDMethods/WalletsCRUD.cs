@@ -18,7 +18,7 @@ public static class WalletsCRUD
                     return Results.Unauthorized();
                 }
                 
-                UserWallet newWallet = await ts.CreateWallet(walletRecord, userId);
+                UserWallet newWallet = await ts.CreateWallet(walletRecord, walletRecord.userWalletUserAccountId ?? userId);
 
                 if (newWallet == null)
                 {
@@ -42,7 +42,8 @@ public static class WalletsCRUD
                     return Results.Unauthorized();
                 }
 
-                var userWallets = await ts.GetAllWalletsForUser(userId);
+                /*var userWallets = await ts.GetAllWalletsForUser(userId);*/
+                var userWallets = await ts.GetAllWallets();
                 return Results.Ok(userWallets);
             }
         ).RequireAuthorization();
@@ -57,7 +58,7 @@ public static class WalletsCRUD
                     return Results.Unauthorized();
                 }
 
-                var updatedWallet = await ts.UpdateWallet(Id, updatedWalletRecord, userId);
+                var updatedWallet = await ts.UpdateWallet(Id, updatedWalletRecord, updatedWalletRecord.userWalletUserAccountId ?? userId);
                 
                 if (updatedWallet == null)
                 {
@@ -92,6 +93,23 @@ public static class WalletsCRUD
                 return Results.Ok(wallet);
             }
         ).RequireAuthorization();
+        
+        app.MapDelete("/api/wallets/{id}", async (int id, HttpContext httpContext, TransactionService ts) =>
+            {
+                ClaimsPrincipal userPrincipal = httpContext.User;
+                Claim? userIdClaim = userPrincipal.FindFirst(ClaimTypes.NameIdentifier);
+
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                await ts.DeleteWallet(id);
+                return Results.NoContent();
+            }
+        ).RequireAuthorization();
+        
+        
 
         return app;
     }
