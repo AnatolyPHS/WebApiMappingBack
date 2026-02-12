@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Task_11_Web_api.Contracts;
+using Task_11_Web_api.DBConnectStuff;
 
 namespace Task_11_Web_api.IntegrationTests;
 
@@ -17,7 +18,7 @@ public class UserTests : IClassFixture<TestFactory>
     public async Task CreateUser_ShouldSuccess_WhenAllOk()
     {
         var request = new ContractRecords.UserAccountRequest("newuser",
-            "newpassword", UserRole.User);
+            "newpassword", UserRole.User, new List<UserWallet>());
         
         var result = await _client.PostAsJsonAsync("/api/user_account", request);
         

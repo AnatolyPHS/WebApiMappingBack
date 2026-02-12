@@ -42,7 +42,6 @@ public static class WalletsCRUD
                     return Results.Unauthorized();
                 }
 
-                /*var userWallets = await ts.GetAllWalletsForUser(userId);*/
                 var userWallets = await ts.GetAllWallets();
                 return Results.Ok(userWallets);
             }
@@ -108,8 +107,6 @@ public static class WalletsCRUD
                 return Results.NoContent();
             }
         ).RequireAuthorization();
-        
-        
 
         return app;
     }

@@ -10,6 +10,9 @@ public static class UserAccountCRUD
         app.MapGet("/api/useraccounts", async (UserAccountService uaService) =>
         {
             var users = await uaService.GetAllUsers();
+            List<ContractRecords.UserPublicInfo> publicInfos = users
+                .Select(u => new ContractRecords.UserPublicInfo(u.Id, u.Username, u.Role, u.Wallets))
+                .ToList();
             return Results.Ok(users);
         });
         
@@ -42,12 +45,12 @@ public static class UserAccountCRUD
         {
             var results = await uaService.ValidateUserCredentialsAsync(request.Username,
                 request.Password);
-
+            
             return results.Match(
                 user => 
                 {
                     var token = tokenService.GenerateToken(user);
-                    return Results.Ok(new { Token = token, User = user });
+                    return Results.Ok(new { Token = token, UserName = user.Username, UserRole = user.Role.ToString(), Id = user.Id.ToString() });
                 },
                 unauthorizedUser => Results.Problem(
                     detail: $"User '{unauthorizedUser.userName}' not found.",

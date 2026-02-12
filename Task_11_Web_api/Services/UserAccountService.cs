@@ -20,7 +20,7 @@ public class UserAccountService
             Username = userAccount.Username,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(userAccount.Password),
             Role = userAccount.Role,
-            Wallets = new List<UserWallet>()
+            Wallets = userAccount.userAccountWallets ?? new List<UserWallet>()
         };
         
         _dbContext.UserAccounts.Add(userAccountEntity);
@@ -92,7 +92,8 @@ public class UserAccountService
         user.Username = updatedUser.Username;
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updatedUser.Password);
         user.Role = updatedUser.Role;
-
+        user.Wallets = updatedUser.userAccountWallets ?? new List<UserWallet>();
+        
         await _dbContext.SaveChangesAsync();
         
         user.PasswordHash = string.Empty;

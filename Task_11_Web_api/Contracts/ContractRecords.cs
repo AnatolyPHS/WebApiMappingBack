@@ -1,3 +1,5 @@
+using Task_11_Web_api.DBConnectStuff;
+
 namespace Task_11_Web_api.Contracts;
 
 public enum UserRole
@@ -9,7 +11,7 @@ public enum UserRole
 
 public class ContractRecords
 {
-    public record UserAccountRequest (string Username, string Password, UserRole Role);
+    public record UserAccountRequest (string Username, string Password, UserRole Role, ICollection<UserWallet> userAccountWallets);
     public record LoginRequest(string Username, string Password);
     public record UnauthorizedUser(string userName);
     public record WrongUserPassword();
@@ -23,4 +25,5 @@ public class ContractRecords
     public record WalletRecord(int Id, string Currency, int? userWalletUserAccountId);
     public record WalletCreateRecord(string Currency, int? userWalletUserAccountId);
     public record ReportRequest (DateTime? DateFrom, DateTime? DateTo, int WalletID);
+    public record UserPublicInfo (int Id, string Username, UserRole Role, ICollection<UserWallet> Wallets);
 }
