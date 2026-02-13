@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Task_11_Web_api.Contracts;
 using Task_11_Web_api.DBConnectStuff;
 using Testcontainers.PostgreSql;
@@ -21,7 +22,7 @@ public class TestFactory : WebApplicationFactory<Program>,IAsyncLifetime
         
         using var scope = Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<TransactionDbContext>();
-        await dbContext.Database.MigrateAsync();
+        await dbContext.Database.EnsureCreatedAsync();
 
         var userId = await AddTestUser(dbContext);
         var walletId = await AddTEstWallet(dbContext, userId);
@@ -44,11 +45,17 @@ public class TestFactory : WebApplicationFactory<Program>,IAsyncLifetime
             services.AddDbContext<TransactionDbContext>(options =>
                 options.UseNpgsql(_dbContainer.GetConnectionString()));
             
-            services.AddAuthentication(options => {
-                    options.DefaultAuthenticateScheme = "Test";
-                    options.DefaultChallengeScheme = "Test";
-                })
+            services.RemoveAll(typeof(IAuthenticationService));
+            services.RemoveAll(typeof(IAuthenticationHandlerProvider));
+            services.RemoveAll(typeof(IAuthenticationSchemeProvider));
+            
+            services.AddAuthentication("Test")
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", options => { });
+            
+            services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = null;
+            });
         });
     }
     

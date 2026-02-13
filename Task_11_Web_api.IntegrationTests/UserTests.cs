@@ -20,7 +20,7 @@ public class UserTests : IClassFixture<TestFactory>
         var request = new ContractRecords.UserAccountRequest("newuser",
             "newpassword", UserRole.User, new List<UserWallet>());
         
-        var result = await _client.PostAsJsonAsync("/api/user_account", request);
+        var result = await _client.PostAsJsonAsync("/api/useraccounts", request);
         
         
         Assert.Equal(HttpStatusCode.Created, result.StatusCode);
@@ -31,7 +31,7 @@ public class UserTests : IClassFixture<TestFactory>
     public async Task Login_ShouldSuccess_WhenCredentialsAreValid()
     {
         var request = new ContractRecords.LoginRequest("testuser", "testpassword");
-        var result = await _client.PostAsJsonAsync("/login", request);
+        var result = await _client.PostAsJsonAsync("/api/auth/login", request);
         
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
     }
@@ -40,7 +40,7 @@ public class UserTests : IClassFixture<TestFactory>
     public async Task Login_ShouldFail_WhenPasswordIsWrong()
     {
         var request = new ContractRecords.LoginRequest("testuser", "testwrongpassword");
-        var result = await _client.PostAsJsonAsync("/login", request);
+        var result = await _client.PostAsJsonAsync("/api/auth/login", request);
 
         Assert.Equal(HttpStatusCode.Unauthorized, result.StatusCode);
     }
@@ -49,7 +49,7 @@ public class UserTests : IClassFixture<TestFactory>
     public async Task Login_ShouldFail_WhenUserNotFound()
     {
         var request = new ContractRecords.LoginRequest("nonexistentuser", "somepassword");
-        var result = await _client.PostAsJsonAsync("/login", request);
+        var result = await _client.PostAsJsonAsync("/api/auth/login", request);
         Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
     }
 }
